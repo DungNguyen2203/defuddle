@@ -71,6 +71,11 @@ export function normalizeText(text: string): string {
 		.toLowerCase();
 }
 
+// Keep the ASCII fast path and recognize Unicode whitespace such as non-breaking spaces.
+export function isWordSeparator(code: number): boolean {
+	return code <= 32 || (code >= 0xa0 && /\s/.test(String.fromCharCode(code)));
+}
+
 /**
  * Count words in text, handling CJK characters (Chinese, Japanese, Korean).
  * CJK characters are counted individually since they don't use spaces between words.
@@ -98,7 +103,7 @@ export function countWords(text: string): number {
 		) {
 			cjkCount++;
 			inWord = false;
-		} else if (code <= 32) {
+		} else if (isWordSeparator(code)) {
 			inWord = false;
 		} else if (!inWord) {
 			wordCount++;

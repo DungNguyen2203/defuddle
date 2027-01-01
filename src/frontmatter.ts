@@ -1,4 +1,4 @@
-import { countWords } from './utils';
+import { countWords, isWordSeparator } from './utils';
 import type { DefuddleResponse } from './types';
 
 // Count words, treating each CJK character as one word (mirrors countWords),
@@ -21,7 +21,7 @@ function truncateWords(text: string, maxWords: number): string {
 		if (isCJK) {
 			words++;
 			inWord = false;
-		} else if (code <= 32) {
+		} else if (isWordSeparator(code)) {
 			inWord = false;
 		} else if (!inWord) {
 			words++;

@@ -82,6 +82,14 @@ describe('CLI parseSource', () => {
 		expect(result.output).not.toContain('source:');
 	});
 
+	test.each(['\u00a0', '\u2009', '\u3000'])('truncates frontmatter descriptions separated by %j', async space => {
+		const words = Array(300).fill('word').join(space);
+		const html = '<html><head><meta name="description" content="' + words + space + 'extra"></head>' +
+			'<body><article><p>A simple article for the metadata example.</p></article></body></html>';
+		const result = await parseSource(undefined, { frontmatter: true }, createMockStdin(html));
+		expect(result.output).toContain('description: "' + words + '…"');
+	});
+
 	test('omits frontmatter by default', async () => {
 		const result = await parseSource(undefined, {}, createMockStdin(fixtureHtml));
 		expect(result.output.startsWith('---')).toBe(false);
